@@ -1,0 +1,8 @@
+{
+  "id": "repro-wrong-type",
+  "title": "Rating sent as text",
+  "rating": "four",
+  "keyPhrases": [],
+  "organizations": [],
+  "ocrText": []
+}
