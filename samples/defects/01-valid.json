@@ -1,0 +1,11 @@
+{
+  "id": "repro-valid",
+  "title": "Quarterly report",
+  "content": "Plain text content.",
+  "category": "finance",
+  "rating": 4,
+  "published": "2018-03-01T17:00:00Z",
+  "keyPhrases": [],
+  "organizations": [],
+  "ocrText": []
+}
