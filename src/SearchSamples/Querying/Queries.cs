@@ -31,5 +31,20 @@ namespace SearchSamples.Querying
                     .ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture));
             return clauses.Count == 0 ? null : string.Join(" and ", clauses);
         }
+
+        public static SearchParameters BuildParameters(ArticleQuery q) =>
+            new SearchParameters
+            {
+                Filter = BuildFilter(q),
+                Select = SelectFields,
+                OrderBy = new[] { "search.score() desc", "published desc" },
+                Facets = new[] { "category", "organizations" },
+                IncludeTotalResultCount = true,
+                Top = q.Top < 1 ? 1 : (q.Top > MaxTop ? MaxTop : q.Top),
+                Skip = q.Skip < 0 ? 0 : q.Skip
+            };
+
+        public static DocumentSearchResult<Article> Run(ISearchIndexClient index, ArticleQuery q) =>
+            index.Documents.Search<Article>(string.IsNullOrWhiteSpace(q.Text) ? "*" : q.Text, BuildParameters(q));
     }
 }
