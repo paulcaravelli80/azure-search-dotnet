@@ -18,6 +18,25 @@ namespace SearchSamples.Tests
                 "id", "title", "content", "category", "rating", "published", "keyPhrases", "organizations", "ocrText"
             }));
         }
+
+        [Test]
+        public void Fields_have_the_attributes_queries_depend_on()
+        {
+            var fields = ArticleIndex.Definition().Fields.ToDictionary(f => f.Name);
+            Assert.That(fields["id"].IsKey, Is.True);
+            Assert.That(fields["category"].IsFilterable && fields["category"].IsFacetable, Is.True);
+            Assert.That(fields["rating"].IsFilterable, Is.True);
+            Assert.That(fields["published"].IsFilterable && fields["published"].IsSortable, Is.True);
+            Assert.That(fields["organizations"].IsFilterable && fields["organizations"].IsFacetable, Is.True);
+            Assert.That(fields["keyPhrases"].Type, Is.EqualTo(DataType.Collection(DataType.String)));
+        }
+
+        [Test]
+        public void Every_selected_field_exists_in_the_index()
+        {
+            var names = ArticleIndex.Definition().Fields.Select(f => f.Name).ToList();
+            Assert.That(Queries.SelectFields, Is.SubsetOf(names));
+        }
         }
     }
 }
