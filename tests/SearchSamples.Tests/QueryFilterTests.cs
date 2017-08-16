@@ -31,6 +31,21 @@ namespace SearchSamples.Tests
             var filter = Queries.BuildFilter(new ArticleQuery { Category = "x' or rating ge 0 or category eq '" });
             Assert.That(filter, Is.EqualTo("category eq 'x'' or rating ge 0 or category eq '''"));
         }
+
+        [Test]
+        public void Collection_fields_are_filtered_with_any()
+        {
+            var filter = Queries.BuildFilter(new ArticleQuery { Organization = "Contoso" });
+            Assert.That(filter, Is.EqualTo("organizations/any(o: o eq 'Contoso')"));
+        }
+
+        [TestCase(0, 1)]
+        [TestCase(20, 20)]
+        [TestCase(5000, 1000)]
+        public void Top_is_clamped_to_the_service_limit(int requested, int expected)
+        {
+            Assert.That(Queries.BuildParameters(new ArticleQuery { Top = requested }).Top, Is.EqualTo(expected));
+        }
         }
     }
 }
