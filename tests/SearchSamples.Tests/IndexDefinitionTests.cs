@@ -37,6 +37,20 @@ namespace SearchSamples.Tests
             var names = ArticleIndex.Definition().Fields.Select(f => f.Name).ToList();
             Assert.That(Queries.SelectFields, Is.SubsetOf(names));
         }
+
+        [Test]
+        public void Missing_indexed_field_is_detected_before_upload()
+        {
+            var live = ArticleIndex.Definition();
+            live.Fields = live.Fields.Where(f => f.Name != "keyPhrases" && f.Name != "ocrText").ToList();
+            Assert.That(ArticleIndex.MissingFields(live, ArticleIndex.Definition()),
+                Is.EqualTo(new[] { "keyPhrases", "ocrText" }));
+        }
+
+        [Test]
+        public void Identical_schemas_report_nothing_missing()
+        {
+            Assert.That(ArticleIndex.MissingFields(ArticleIndex.Definition(), ArticleIndex.Definition()), Is.Empty);
         }
     }
 }
