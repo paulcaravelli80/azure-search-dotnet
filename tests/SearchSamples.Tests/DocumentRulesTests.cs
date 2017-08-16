@@ -46,6 +46,19 @@ namespace SearchSamples.Tests
             doc.OcrText = null;
             Assert.That(DocumentRules.Validate(doc), Has.Count.EqualTo(3));
         }
+
+        [Test]
+        public void SafeKey_turns_a_path_into_a_valid_key()
+        {
+            var key = DocumentRules.SafeKey("docs/2018/report+final?.pdf");
+            Assert.That(DocumentRules.Validate(TestData.Valid(key)), Is.Empty);
+        }
+
+        [Test]
+        public void SafeKey_is_stable_and_distinct()
+        {
+            Assert.That(DocumentRules.SafeKey("a/b"), Is.EqualTo(DocumentRules.SafeKey("a/b")));
+            Assert.That(DocumentRules.SafeKey("a/b"), Is.Not.EqualTo(DocumentRules.SafeKey("a/c")));
         }
     }
 }
