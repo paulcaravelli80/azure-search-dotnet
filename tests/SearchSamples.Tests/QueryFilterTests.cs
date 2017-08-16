@@ -46,6 +46,15 @@ namespace SearchSamples.Tests
         {
             Assert.That(Queries.BuildParameters(new ArticleQuery { Top = requested }).Top, Is.EqualTo(expected));
         }
+
+        [Test]
+        public void Parameters_request_count_facets_and_a_stable_order()
+        {
+            var p = Queries.BuildParameters(new ArticleQuery { Skip = -5 });
+            Assert.That(p.IncludeTotalResultCount, Is.True);
+            Assert.That(p.Facets, Is.EqualTo(new[] { "category", "organizations" }));
+            Assert.That(p.OrderBy, Is.EqualTo(new[] { "search.score() desc", "published desc" }));
+            Assert.That(p.Skip, Is.EqualTo(0));
         }
     }
 }
