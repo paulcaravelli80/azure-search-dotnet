@@ -29,6 +29,23 @@ namespace SearchSamples.Tests
         {
             Assert.That(DocumentRules.Validate(TestData.Valid(id)), Is.Empty);
         }
+
+        [Test]
+        public void Null_collection_is_rejected()
+        {
+            var doc = TestData.Valid();
+            doc.KeyPhrases = null;
+            Assert.That(DocumentRules.Validate(doc), Is.EqualTo(new[] { "keyPhrases must be an empty array, not null" }));
+        }
+
+        [Test]
+        public void All_problems_are_reported_together()
+        {
+            var doc = TestData.Valid("bad/key");
+            doc.Organizations = null;
+            doc.OcrText = null;
+            Assert.That(DocumentRules.Validate(doc), Has.Count.EqualTo(3));
+        }
         }
     }
 }
