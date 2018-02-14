@@ -29,6 +29,19 @@ namespace SearchSamples.Enrichment
 
         public Uri ResourceUri(string collection, string name) =>
             new Uri("https://" + _serviceName + ".search.windows.net/" + collection + "/" + name + "?api-version=" + ApiVersion);
+
+        private async Task PutAsync(string collection, string name, string json)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Put, ResourceUri(collection, name))
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+            request.Headers.Add("api-key", _adminKey);
+            var response = await _http.SendAsync(request).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                throw new InvalidOperationException("PUT " + collection + "/" + name + " -> " + (int)response.StatusCode + ": " + body);
             }
         }
     }
