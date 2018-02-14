@@ -1,0 +1,24 @@
+{
+  "dataSourceName": "articles-blob",
+  "targetIndexName": "articles",
+  "skillsetName": "articles-enrichment",
+  "parameters": {
+    "maxFailedItems": 0,
+    "configuration": {
+      "dataToExtract": "contentAndMetadata",
+      "imageAction": "generateNormalizedImages"
+    }
+  },
+  "fieldMappings": [
+    {
+      "sourceFieldName": "metadata_storage_path",
+      "targetFieldName": "id",
+      "mappingFunction": { "name": "base64Encode" }
+    }
+  ],
+  "outputFieldMappings": [
+    { "sourceFieldName": "/document/keyPhrases", "targetFieldName": "keyPhrases" },
+    { "sourceFieldName": "/document/organizations", "targetFieldName": "organizations" },
+    { "sourceFieldName": "/document/normalized_images/*/ocrText", "targetFieldName": "ocrText" }
+  ]
+}
