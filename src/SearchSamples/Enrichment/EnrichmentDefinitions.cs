@@ -39,6 +39,27 @@ namespace SearchSamples.Enrichment
             }
             return paths;
         }
+
+        /// <summary>
+        /// Problems in the indexer's output field mappings: a source no skill
+        /// produces, or a target field the index does not have.
+        /// </summary>
+        public static IList<string> MappingProblems(string skillsetJson, string indexerJson, IEnumerable<string> indexFields)
+        {
+            var produced = ProducedPaths(skillsetJson);
+            var fields = new HashSet<string>(indexFields);
+            var problems = new List<string>();
+            foreach (var mapping in JObject.Parse(indexerJson)["outputFieldMappings"])
+            {
+                var source = (string)mapping["sourceFieldName"];
+                var target = (string)mapping["targetFieldName"];
+                if (!produced.Contains(source)) problems.Add("no skill produces " + source);
+                if (!fields.Contains(target)) problems.Add("index has no field " + target);
+            }
+            var targets = JObject.Parse(indexerJson)["outputFieldMappings"].Select(m => (string)m["targetFieldName"]).ToList();
+            foreach (var dup in targets.GroupBy(t => t).Where(g => g.Count() > 1))
+                problems.Add("field " + dup.Key + " is mapped more than once");
+            return problems;
         }
     }
 }
