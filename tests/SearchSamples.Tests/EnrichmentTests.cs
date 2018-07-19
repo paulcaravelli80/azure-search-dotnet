@@ -50,6 +50,29 @@ namespace SearchSamples.Tests
             var problems = EnrichmentDefinitions.MappingProblems(EnrichmentDefinitions.Skillset, indexer, IndexFields());
             Assert.That(problems, Is.EqualTo(new[] { "no skill produces /document/keyphrases" }));
         }
+
+        [Test]
+        public void Mapping_to_a_field_the_index_lacks_is_reported()
+        {
+            var fields = IndexFields().Where(f => f != "ocrText");
+            var problems = EnrichmentDefinitions.MappingProblems(
+                EnrichmentDefinitions.Skillset, EnrichmentDefinitions.Indexer, fields);
+            Assert.That(problems, Is.EqualTo(new[] { "index has no field ocrText" }));
+        }
+
+        [Test]
+        public void Indexer_generates_images_or_the_ocr_skill_has_no_input()
+        {
+            var config = JObject.Parse(EnrichmentDefinitions.Indexer)["parameters"]["configuration"];
+            Assert.That((string)config["imageAction"], Is.EqualTo("generateNormalizedImages"));
+        }
+
+        [Test]
+        public void Client_targets_the_preview_api_version()
+        {
+            var client = new EnrichmentClient(new HttpClient(), "contoso-search", "key");
+            Assert.That(client.ResourceUri("skillsets", EnrichmentDefinitions.SkillsetName), Is.EqualTo(new Uri(
+                "https://contoso-search.search.windows.net/skillsets/articles-enrichment?api-version=2017-11-11-Preview")));
         }
     }
 }
