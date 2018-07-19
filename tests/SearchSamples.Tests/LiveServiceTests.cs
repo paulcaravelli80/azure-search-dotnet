@@ -39,6 +39,21 @@ namespace SearchSamples.Tests
             Assert.That(result.Rejected.Keys, Is.EqualTo(new[] { "bad/key" }));
             Assert.That(result.Failed, Is.Empty);
         }
+
+        [Test]
+        public void Uploaded_document_is_returned_by_a_filtered_query()
+        {
+            var doc = TestData.Valid("live-2");
+            doc.Category = "O'Brien";
+            doc.Rating = 5;
+            doc.Organizations = new[] { "Contoso" };
+            Ingestion.Upload(_index, new[] { doc });
+            Thread.Sleep(TimeSpan.FromSeconds(2)); // indexing is not instant
+
+            var found = Queries.Run(_index, new ArticleQuery { Category = "O'Brien", MinRating = 4, Organization = "Contoso" });
+
+            Assert.That(found.Results.Select(r => r.Document.Id), Does.Contain("live-2"));
+            Assert.That(found.Count, Is.GreaterThanOrEqualTo(1));
         }
     }
 }
