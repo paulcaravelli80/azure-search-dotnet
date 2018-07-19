@@ -34,6 +34,22 @@ namespace SearchSamples.Tests
                 "/document/normalized_images/*/ocrText", "/document/organizations", "/document/keyPhrases"
             }));
         }
+
+        [Test]
+        public void Shipped_indexer_mappings_are_consistent_with_skillset_and_index()
+        {
+            var problems = EnrichmentDefinitions.MappingProblems(
+                EnrichmentDefinitions.Skillset, EnrichmentDefinitions.Indexer, IndexFields());
+            Assert.That(problems, Is.Empty);
+        }
+
+        [Test]
+        public void Mapping_from_a_path_no_skill_produces_is_reported()
+        {
+            var indexer = EnrichmentDefinitions.Indexer.Replace("/document/keyPhrases", "/document/keyphrases");
+            var problems = EnrichmentDefinitions.MappingProblems(EnrichmentDefinitions.Skillset, indexer, IndexFields());
+            Assert.That(problems, Is.EqualTo(new[] { "no skill produces /document/keyphrases" }));
+        }
         }
     }
 }
