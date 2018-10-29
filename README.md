@@ -42,3 +42,29 @@ tools/DefectRepro/                     console runner for the repro
 samples/defects/                       sample documents, one defect each
 tests/SearchSamples.Tests/             NUnit tests; LiveServiceTests needs a real service
 ```
+
+## Design notes
+
+- A malformed document makes the service reject the whole request. Documents
+  are validated on the client first, so one bad document does not block a
+  batch of a thousand.
+- A partial failure (HTTP 207) is retried only for the documents that failed,
+  and only when a retry can help.
+- Filter values are quoted by doubling single quotes. One test checks that a
+  value cannot break out of its quotes.
+- A test checks that every field a query selects exists in the index, and
+  that every indexer output mapping has a skill producing it and an index
+  field receiving it. Those mismatches otherwise show up only at run time.
+
+## Sample documents and the expected result
+
+Expected from the service's documented rules; not run here.
+
+| File | Defect | Expected |
+|---|---|---|
+| `01-valid.json` | none | OK |
+| `02-key-with-slash.json` | key contains `/` | request rejected (400) |
+| `03-unknown-field.json` | field not in the index | request rejected (400) |
+| `04-wrong-type.json` | text in a numeric field | request rejected (400) |
+| `05-null-collection.json` | null for a collection field | request rejected (400) |
+| `06-missing-key.json` | no key | request rejected (400) |
