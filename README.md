@@ -68,3 +68,21 @@ Expected from the service's documented rules; not run here.
 | `04-wrong-type.json` | text in a numeric field | request rejected (400) |
 | `05-null-collection.json` | null for a collection field | request rejected (400) |
 | `06-missing-key.json` | no key | request rejected (400) |
+
+## Run
+
+```
+dotnet test tests/SearchSamples.Tests
+dotnet test tests/SearchSamples.Tests --filter "TestCategory=Live"
+dotnet run --project tools/DefectRepro -- samples/defects
+```
+
+The last two need `SEARCH_SERVICE` and `SEARCH_ADMIN_KEY`.
+
+## Limits
+
+- Not compiled (see the top of this file). Package versions in the project
+  files are from memory and may need adjusting.
+- `Ingestion.Upload` retry logic is covered only by the live tests.
+- The library targets netstandard2.0 and the tests net8.0, so the tests can
+  run on a current runtime.
